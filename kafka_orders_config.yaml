@@ -1,0 +1,48 @@
+# Settings for kafka_orders_streaming_dag.py
+# Keep this file in the same folder as the DAG.
+
+gcp:
+  project_id: "helpful-cosine-398010"
+  region: "us-central1"
+  bq_location: "us-central1"
+  bucket: "kafka-dataproc-sreeram"
+  dataset: "retailstream_360"
+  conn_id: "google_cloud_default"
+
+producer:
+  cloud_run_url: "https://publlish-kafka-messages-797889404041.us-central1.run.app"
+  min_messages: 1
+  max_messages: 100
+
+dataproc:
+  runtime_version: "2.3"          # keep the quotes, must stay a string
+  service_account: "797889404041-compute@developer.gserviceaccount.com"
+  subnetwork: "default"
+  script_path: "scripts/kafka_orders_to_bq.py"
+  checkpoint_path: "checkpoints/kafka_orders_to_bq/"
+  jar_prefix: "jars-v2/"
+  batch_id_prefix: "retailstream-orders"
+  app_label: "retailstream-orders"
+  run_seconds: 300
+  poll_seconds: 30
+  max_offsets: 10000
+  ttl_seconds: 1800
+
+bigquery:
+  table: "orders"
+  staging_table: "orders_stg"
+  reject_table: "orders_rejects"
+
+sheets:
+  spreadsheet_id: "1VgBEm7DIqAPe1JTYPhOwSg2re35vy7FIcxXBmViGM1w"
+  write_batch_size: 1000
+  # Names of Airflow Variables (not their values)
+  service_account_variable: "retailstream_sheets_service_account"
+  tab_variable: "retailstream_sheet_tab"
+
+dag:
+  dag_id: "kafka_to_bq_streaming_orchestrator"
+  owner: "data-engineering"
+  start_date: "2026-12-14"
+  timezone: "Asia/Kolkata"
+  schedule: "*/10 * * * *"
